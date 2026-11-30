@@ -65,7 +65,7 @@ def forma_libera(R, n):
 # 2) Legge di Biot-Savart
 #    dB = mu0 I / (4 pi) * dl x (r - r') / |r - r'|^3
 # ---------------------------------------------------------------------------
-def campo_biot_savart(r, filo):
+def campo_biot_savart(r, filo): #versione ottimizzata in numpy
     """Somma dei contributi di tutti i pezzetti del filo.
     Il pezzetto j va da filo[j] a filo[j+1]: dl = filo[j+1] - filo[j],
     e lo pensiamo concentrato nel suo punto medio r'.
@@ -78,6 +78,18 @@ def campo_biot_savart(r, filo):
     dB = mu0 * I / (4 * np.pi) * np.cross(dl, R) / distanza[:, None]**3
     return dB.sum(axis=0)
 
+def campo_biot_savart(r, filo): # versione base lenta con ciclo for
+    """Somma dei contributi di tutti i pezzetti del filo (ciclo for).
+    Il pezzetto j va da filo[j] a filo[j+1]: dl = filo[j+1] - filo[j],
+    e lo pensiamo concentrato nel suo punto medio r'."""
+    B = np.zeros(3)
+    for j in range(len(filo) - 1):
+        dl = filo[j + 1] - filo[j]
+        r_primo = (filo[j + 1] + filo[j]) / 2
+        R = r - r_primo
+        distanza = np.sqrt(R @ R + a**2)
+        B += mu0 * I / (4 * np.pi) * np.cross(dl, R) / distanza**3
+    return B
 
 # ---------------------------------------------------------------------------
 # 3) Linee di campo
